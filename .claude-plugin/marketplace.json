@@ -1,0 +1,18 @@
+{
+  "name": "eda-power-skills",
+  "owner": {
+    "name": "swangneu",
+    "email": "wang.shum@northeastern.edu"
+  },
+  "description": "Claude Code skills for EDA and power-electronics design workflows.",
+  "plugins": [
+    {
+      "name": "ltspice-to-kicad-workflow",
+      "source": "./plugins/ltspice-to-kicad-workflow",
+      "description": "LTspice → KiCad: simulation to a DRC-clean, fabricable KiCad project.",
+      "version": "1.0.0",
+      "author": { "name": "swangneu" },
+      "keywords": ["ltspice", "kicad", "eda", "pcb", "power-electronics"]
+    }
+  ]
+}

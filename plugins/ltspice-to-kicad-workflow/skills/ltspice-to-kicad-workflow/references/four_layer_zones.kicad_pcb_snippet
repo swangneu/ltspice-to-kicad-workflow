@@ -1,0 +1,129 @@
+; Snippet — 4-layer (SIG/GND/PWR/SIG) stackup additions for a
+; `.kicad_pcb` file that started as 2-layer. Splice into:
+;
+;   1. The (layers …) block — replace the F.Cu / B.Cu pair with the
+;      four-line form below.
+;   2. The end of the file, just before `(embedded_fonts no))` — insert
+;      the five (zone …) declarations.
+;
+; CRITICAL gotchas:
+;   - Layer type MUST be `signal` or `user`. `power` / `mixed` make KiCad
+;     refuse to load the board with a generic "Failed to load board"
+;     error.
+;   - Via `(layers "F.Cu" "B.Cu")` is the start-end PAIR — do NOT list
+;     every layer the via touches; KiCad infers inner-layer rings from
+;     the pair.
+;   - These zones are intentionally declared WITHOUT (filled_polygon …).
+;     Run `kicad-cli pcb drc --refill-zones --save-board` once and KiCad
+;     will compute and persist the fills with correct thermal reliefs.
+
+; ===== Replacement (layers …) block =====================================
+	(layers
+		(0 "F.Cu" signal)
+		(4 "In1.Cu" signal)
+		(6 "In2.Cu" signal)
+		(2 "B.Cu" signal)
+		; … keep the existing user / mask / silk / fab layers unchanged
+	)
+
+; ===== Inner-layer zones (append before closing of (kicad_pcb …)) ======
+; Adapt the polygons to your board outline and the placement of your
+; power-input / mid-rail / output sections.
+
+	(zone
+		(net "GND")
+		(layer "In1.Cu")
+		(uuid "11110001-1111-4001-aaaa-000000000001")
+		(name "GND_PLANE_IN1")
+		(hatch edge 0.5)
+		(connect_pads yes (clearance 0.25))
+		(min_thickness 0.25)
+		(fill yes
+			(thermal_gap 0.35)
+			(thermal_bridge_width 0.45)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts (xy 2 2) (xy 123 2) (xy 123 68) (xy 2 68))
+		)
+	)
+	(zone
+		(net "GND")
+		(layer "In2.Cu")
+		(uuid "11110002-1111-4001-aaaa-000000000001")
+		(name "GND_FILL_IN2")
+		(hatch edge 0.5)
+		(connect_pads yes (clearance 0.25))
+		(min_thickness 0.25)
+		(fill yes
+			(thermal_gap 0.35)
+			(thermal_bridge_width 0.45)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts (xy 2 2) (xy 123 2) (xy 123 68) (xy 2 68))
+		)
+	)
+	(zone
+		(net "IN48")             ; replace with your input net name
+		(layer "In2.Cu")
+		(uuid "11110003-1111-4001-aaaa-000000000001")
+		(name "IN_ISLAND_IN2")
+		(hatch edge 0.5)
+		(priority 1)
+		(connect_pads yes (clearance 0.35))
+		(min_thickness 0.25)
+		(fill yes
+			(thermal_gap 0.35)
+			(thermal_bridge_width 0.45)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts (xy 18 5) (xy 55 5) (xy 55 25) (xy 18 25))
+		)
+	)
+	(zone
+		(net "BUS5")             ; mid-rail net
+		(layer "In2.Cu")
+		(uuid "11110004-1111-4001-aaaa-000000000001")
+		(name "BUS_ISLAND_IN2")
+		(hatch edge 0.5)
+		(priority 2)
+		(connect_pads yes (clearance 0.25))
+		(min_thickness 0.25)
+		(fill yes
+			(thermal_gap 0.35)
+			(thermal_bridge_width 0.45)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts (xy 50 22) (xy 85 22) (xy 85 50) (xy 50 50))
+		)
+	)
+	(zone
+		(net "OUT1V")            ; output rail
+		(layer "In2.Cu")
+		(uuid "11110005-1111-4001-aaaa-000000000001")
+		(name "OUT_ISLAND_IN2")
+		(hatch edge 0.5)
+		(priority 3)
+		(connect_pads yes (clearance 0.25))
+		(min_thickness 0.25)
+		(fill yes
+			(thermal_gap 0.35)
+			(thermal_bridge_width 0.45)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts (xy 80 22) (xy 118 22) (xy 118 50) (xy 80 50))
+		)
+	)
+
+; ===== After splicing =====================================================
+; Run:
+;   kicad-cli pcb drc --refill-zones --save-board --severity-error \
+;       --output drc.rpt <project>.kicad_pcb
+;
+; Expect: 0 violations, 0 unconnected pads. If "Failed to load board" comes
+; back instead, the most likely cause is a via somewhere whose
+; (layers …) clause lists more than two layers. Fix to two endpoints.

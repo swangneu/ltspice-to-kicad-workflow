@@ -1,0 +1,20 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# KiCad auto-generated / backups (if example projects are added later)
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.bak
+
+# Python (netlist_comparison.py scratch runs)
+__pycache__/
+*.pyc

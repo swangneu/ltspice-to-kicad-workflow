@@ -1,0 +1,23 @@
+{
+  "name": "ltspice-to-kicad-workflow",
+  "displayName": "LTspice → KiCad Workflow",
+  "version": "1.0.0",
+  "description": "End-to-end recipe for taking a power-supply or analog circuit from LTspice simulation to a verifiable KiCad project (schematic + PCB + footprints + ERC/DRC), with a production hardening pass and kicad-cli verification.",
+  "author": {
+    "name": "swangneu",
+    "email": "wang.shum@northeastern.edu",
+    "url": "https://github.com/swangneu"
+  },
+  "homepage": "https://github.com/swangneu/ltspice-to-kicad-workflow",
+  "repository": "https://github.com/swangneu/ltspice-to-kicad-workflow",
+  "license": "MIT",
+  "keywords": [
+    "ltspice",
+    "kicad",
+    "eda",
+    "pcb",
+    "power-electronics",
+    "kicad-cli",
+    "claude-skill"
+  ]
+}
